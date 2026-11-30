@@ -259,6 +259,64 @@ Describe 'Get-FlatHashtable' {
     }
 }
 
+Describe 'Hide-SecretSettings' {
+    It "masks keys, passwords and secrets" {
+        $result = Hide-SecretSettings @{
+            'Security:Jwt:SigningKey:PrivateKey'           = 'private'
+            'ApiSettings:OdsConnectionStringEncryptionKey' = 'aes'
+            'MssqlSaPassword'                              = 'sa'
+            'apiSecret'                                    = 'secret'
+            'database:pwd'                                 = 'pwd'
+        }
+
+        $result.Values | Should -Be @('***', '***', '***', '***', '***')
+    }
+
+    It "masks the password in connection strings" {
+        $result = Hide-SecretSettings @{
+            'ConnectionStrings:EdFi_Admin' = 'Server=(local); Database=EdFi_Admin; User Id=sa; Password=p@ss; Encrypt=false'
+            'ConnectionStrings:EdFi_Ods'   = 'host=localhost;pwd=p@ss;database=EdFi_Ods'
+        }
+
+        $result['ConnectionStrings:EdFi_Admin'] | Should -Be 'Server=(local); Database=EdFi_Admin; User Id=sa; Password=***; Encrypt=false'
+        $result['ConnectionStrings:EdFi_Ods'] | Should -Be 'host=localhost;pwd=***;database=EdFi_Ods'
+    }
+
+    It "keeps other values, including public keys, flags and empty secrets" {
+        $result = Hide-SecretSettings @{
+            'Security:Jwt:SigningKey:PublicKey' = 'public'
+            'ApiSettings:PlainTextSecrets'      = $true
+            'apiKey'                            = 'key'
+            'MssqlSaPassword'                   = ''
+            'ConnectionStrings:EdFi_Security'   = 'Server=(local); Database=EdFi_Security; Trusted_Connection=True'
+        }
+
+        $result['Security:Jwt:SigningKey:PublicKey'] | Should -Be 'public'
+        $result['ApiSettings:PlainTextSecrets'] | Should -Be $true
+        $result['apiKey'] | Should -Be 'key'
+        $result['MssqlSaPassword'] | Should -Be ''
+        $result['ConnectionStrings:EdFi_Security'] | Should -Be 'Server=(local); Database=EdFi_Security; Trusted_Connection=True'
+    }
+}
+
+Describe 'Write-FlatHashtable' {
+    It "does not write secret values" {
+        $global:writtenToHost = @()
+        Mock Out-Host -ModuleName hashtable { $global:writtenToHost += $InputObject }
+
+        Write-FlatHashtable @{
+            Security    = @{ Jwt = @{ SigningKey = @{ PrivateKey = 'private-key-value'; PublicKey = 'public-key-value' } } }
+            ApiSettings = @{ OdsConnectionStringEncryptionKey = 'aes-key-value' }
+        }
+        $output = $global:writtenToHost | Out-String
+        Remove-Variable -Name writtenToHost -Scope Global
+
+        $output | Should -Not -Match 'private-key-value'
+        $output | Should -Not -Match 'aes-key-value'
+        $output | Should -Match 'public-key-value'
+    }
+}
+
 Describe 'Get-UnFlatHashtable' {
     It "converts objects into a new un-flattened hashtable" {
         $a = @{

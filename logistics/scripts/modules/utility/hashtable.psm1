@@ -154,13 +154,46 @@ function Get-FlatHashtable {
     return $result
 }
 
+function Hide-SecretSettings {
+    <#
+    .description
+        Returns a copy of a flat hashtable with secret values replaced by '***': settings whose last key part ends
+        with PrivateKey, EncryptionKey, Password, Pwd or Secret, and the password in connection strings.
+    #>
+    param(
+        [Hashtable] $FlatHashtable
+    )
+
+    $result = @{ }
+
+    foreach ($name in $FlatHashtable.Keys) {
+        $value = $FlatHashtable[$name]
+        $lastPart = ($name -split ':')[-1]
+
+        if ($lastPart -match '(PrivateKey|EncryptionKey|Password|Pwd|Secret)$' -and -not [string]::IsNullOrEmpty($value)) {
+            $value = '***'
+        }
+        elseif ($value -is [string]) {
+            $value = $value -replace '(?i)((?:^|;)\s*(?:Password|Pwd)\s*=\s*)[^;]*', '$1***'
+        }
+
+        $result[$name] = $value
+    }
+
+    return $result
+}
+
 function Write-FlatHashtable {
+    <#
+    .description
+        Writes a hashtable as flat 'a:b:c value' lines, with secret values masked (see Hide-SecretSettings).
+    #>
     param(
         [Parameter(ValueFromPipeline = $true)]
         [Hashtable] $Hashtable
     )
 
-    (Get-FlatHashtable ($Hashtable)).GetEnumerator() |
+    (Hide-SecretSettings (Get-FlatHashtable ($Hashtable))).GetEnumerator() |
         Sort-Object -Property Name |
         Format-Table -HideTableHeaders -AutoSize -Wrap |
         Out-Host
