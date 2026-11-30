@@ -96,6 +96,50 @@ function Write-HashtableInfo([hashtable] $hashtable) {
     ($hashtable).GetEnumerator() | Sort-Object -Property Name | Format-Table -HideTableHeaders -AutoSize -Wrap | Out-Host
 }
 
+function Hide-SecretValue {
+    <#
+    .description
+        Returns the value with secrets replaced by '***', for writing it to the log. A value is masked when its name
+        ends with PrivateKey, EncryptionKey, Password, Pwd or Secret. Hashtables are masked by key, connection string
+        builders by their Password and Pwd keys, and strings by the password inside a connection string. Masking the
+        value before it is formatted matters: Format-Table -Wrap can split a value over lines, and then the CI's own
+        secret masking doesn't recognize it.
+    #>
+    param(
+        [string] $Name,
+
+        $Value
+    )
+
+    if ($null -eq $Value) { return $Value }
+
+    if ($Name -match '(PrivateKey|EncryptionKey|Password|Pwd|Secret)$' -and "$Value" -ne '') { return '***' }
+
+    if ($Value -is [System.Data.Common.DbConnectionStringBuilder]) {
+        $copy = New-Object System.Data.Common.DbConnectionStringBuilder
+        # use the accessor methods: on a dictionary, PowerShell treats .ConnectionString as a key
+        $copy.set_ConnectionString($Value.get_ConnectionString())
+        foreach ($key in @($copy.Keys)) {
+            if ($key -match '^(Password|Pwd)$') { $copy[$key] = '***' }
+        }
+        return , $copy
+    }
+
+    if ($Value -is [System.Collections.IDictionary]) {
+        $copy = @{ }
+        foreach ($key in @($Value.Keys)) {
+            $copy[$key] = Hide-SecretValue $key $Value[$key]
+        }
+        return $copy
+    }
+
+    if ($Value -is [string]) {
+        return $Value -replace '(?i)((?:^|;)\s*(?:Password|Pwd)\s*=\s*)[^;]*', '$1***'
+    }
+
+    return $Value
+}
+
 function Write-InvocationInfo {
     param(
         [System.Object] $Invocation
@@ -104,8 +148,13 @@ function Write-InvocationInfo {
     # allows more list properties to be displayed (default = 4)
     $global:FormatEnumerationLimit = 10
 
+    $parameters = @{ }
+    foreach ($name in $Invocation.BoundParameters.Keys) {
+        $parameters[$name] = Hide-SecretValue $name $Invocation.BoundParameters[$name]
+    }
+
     Write-Host $Invocation.MyCommand.Name
-    ($Invocation.BoundParameters).GetEnumerator() |
+    $parameters.GetEnumerator() |
         Sort-Object -Property Key |
         Format-Table -HideTableHeaders -AutoSize -Wrap |
         Out-Host
