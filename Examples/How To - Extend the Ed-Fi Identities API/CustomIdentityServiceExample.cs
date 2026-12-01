@@ -3,6 +3,13 @@
 // The Ed-Fi Alliance licenses this file to you under the Apache License, Version 2.0.
 // See the LICENSE and NOTICES files in the project root for more information.
 
+// How to use this example:
+// 1. Build it in a class library that references the EdFi.Ods.Common and EdFi.Ods.Features assemblies
+//    of the ODS/API version you deploy to.
+// 2. Copy the built DLL into the API's plugin folder (the Plugin:Folder setting in appsettings.json).
+// 3. Set FeatureManagement:IdentityManagement to true in appsettings.json.
+
+using System.Threading.Tasks;
 using Autofac;
 using EdFi.Ods.Common;
 using EdFi.Ods.Common.Configuration;
@@ -10,6 +17,7 @@ using EdFi.Ods.Common.Constants;
 using EdFi.Ods.Common.Container;
 using EdFi.Ods.Features.Controllers;
 using EdFi.Ods.Features.IdentityManagement.Models;
+using Microsoft.FeatureManagement;
 
 namespace CustomIdentityService;
 
@@ -18,12 +26,12 @@ namespace CustomIdentityService;
 // ----------------------------------------
 public class CustomIdentityServiceModule : ConditionalModule, ICustomModule
 {
-    public CustomIdentityServiceModule(ApiSettings apiSettings)
-        : base(apiSettings, nameof(CustomIdentityServiceModule)) { }
+    public CustomIdentityServiceModule(IFeatureManager featureManager)
+        : base(featureManager) { }
 
-    public override bool IsSelected() => IsFeatureEnabled(ApiFeature.IdentityManagement);
+    protected override bool IsSelected() => IsFeatureEnabled(ApiFeature.IdentityManagement);
 
-    public override void ApplyConfigurationSpecificRegistrations(ContainerBuilder builder)
+    protected override void ApplyConfigurationSpecificRegistrations(ContainerBuilder builder)
     {
         builder.RegisterType<CustomIdentityService>()
             .AsImplementedInterfaces()
@@ -82,13 +90,16 @@ public class CustomIdentitiesController
     public CustomIdentitiesController(
         IIdentityService<CustomCreateRequest, CustomSearchRequest, CustomSearchResponse, CustomIdentityResponse>
             identitySubsystem,
-        IIdentityServiceAsync<CustomSearchRequest, CustomSearchResponse, CustomIdentityResponse> identitySubsystemAsync)
-        : base(identitySubsystem, identitySubsystemAsync) { }
+        IIdentityServiceAsync<CustomSearchRequest, CustomSearchResponse, CustomIdentityResponse> identitySubsystemAsync,
+        ApiSettings apiSettings)
+        : base(identitySubsystem, identitySubsystemAsync, apiSettings) { }
 }
 
 // -------------------------------
 //  Custom Service Implementation
 // -------------------------------
+// A real implementation must authorize every operation against the caller's education organizations.
+// See the remarks on IIdentityService and IIdentityServiceAsync.
 public class CustomIdentityService : IIdentityServiceWithCustomModels
 {
     public IdentityServiceCapabilities IdentityServiceCapabilities { get; } =
@@ -102,6 +113,7 @@ public class CustomIdentityService : IIdentityServiceWithCustomModels
                 StatusCode = IdentityStatusCode.Success,
             });
 
+    // Return only identities the caller may see (IApiClientContextProvider.GetApiClientContext()).
     Task<IdentityResponseStatus<CustomSearchResponse>>
         IIdentityService<CustomCreateRequest, CustomSearchRequest, CustomSearchResponse, CustomIdentityResponse>.
         Find(params string[] findRequest)
@@ -138,6 +150,7 @@ public class CustomIdentityService : IIdentityServiceWithCustomModels
                 StatusCode = IdentityStatusCode.Success
             });
 
+    // Return results only to the API client that submitted the request.
     public Task<IdentityResponseStatus<CustomSearchResponse>> Response(string requestToken)
         => Task.FromResult(
             new IdentityResponseStatus<CustomSearchResponse>()
@@ -172,6 +185,7 @@ public class CustomIdentityService : IIdentityServiceWithCustomModels
                 StatusCode = IdentityStatusCode.Success
             });
 
+    // Return only identities the caller may see (IApiClientContextProvider.GetApiClientContext()).
     Task<IdentityResponseStatus<CustomSearchResponse>>
         IIdentityService<CustomCreateRequest, CustomSearchRequest, CustomSearchResponse, CustomIdentityResponse>.
         Search(params CustomSearchRequest[] searchRequest)
