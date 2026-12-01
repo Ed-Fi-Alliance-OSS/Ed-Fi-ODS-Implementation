@@ -25,6 +25,9 @@ The folder keeps the name `alpine` from the previous base image.
   derived from this one cannot use `apk` or `apt`, and tools such as `wget`,
   `curl`, `ps`, `grep`, `sed` and `gosu` are not available. Prepare files in a
   separate build stage and copy them into the image.
+- The base image comes from `dhi.io`, which does not allow anonymous pulls.
+  Run `docker login dhi.io` with a Docker Hub account before building this
+  image. Pulling the published `edfialliance` image does not need a login.
 
 ### Upgrading a volume created with an Alpine-based version
 

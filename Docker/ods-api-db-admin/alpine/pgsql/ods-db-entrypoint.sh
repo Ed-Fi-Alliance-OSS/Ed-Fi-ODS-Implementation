@@ -9,11 +9,16 @@
 # the official PostgreSQL image: on first start only, against a temporary
 # server that listens on the unix socket only, in sorted order, running *.sh
 # and *.sql files.
+#
+# The same file is used by ods-api-db-admin, ods-api-db-ods-minimal and
+# ods-api-db-ods-sandbox. Apply any change to all three copies.
 
 set -Eeo pipefail
 
 BASE_ENTRYPOINT="/usr/local/bin/docker-entrypoint.sh"
 INITDB_DIR="/docker-entrypoint-initdb.d"
+# Seconds to wait for the temporary server before stopping with an error
+INIT_WAIT_SECONDS=120
 
 # Accept the command forms used with the previous image:
 # "docker-entrypoint.sh postgres [options]", "postgres [options]" and "[options]".
@@ -102,12 +107,20 @@ trap 'stop_temporary_server; exit 143' TERM
 # POSTGRES_DB, so wait for the one that runs as $postgres_pid.
 ready_user="$(file_env 'POSTGRES_USER' 'postgres'; echo "$POSTGRES_USER")"
 server_pid=""
+waited_seconds=0
 until [ "$server_pid" = "$postgres_pid" ] && pg_isready --quiet --username "$ready_user" --dbname postgres; do
   if ! kill -0 "$postgres_pid" 2> /dev/null; then
     wait "$postgres_pid"
     exit $?
   fi
+  if [ "$waited_seconds" -ge "$INIT_WAIT_SECONDS" ]; then
+    echo "ENTRYPOINT: the temporary server was not ready after $INIT_WAIT_SECONDS seconds (expected process id $postgres_pid, found '${server_pid:-none}' in $PGDATA/postmaster.pid). Check PGHOST, PGPORT and any port option." >&2
+    echo "ENTRYPOINT: the data directory is incomplete. Remove the data volume before starting the container again." >&2
+    stop_temporary_server
+    exit 1
+  fi
   sleep 1
+  waited_seconds=$((waited_seconds + 1))
   server_pid=""
   if [ -s "$PGDATA/postmaster.pid" ]; then
     read -r server_pid < "$PGDATA/postmaster.pid" || true
@@ -124,7 +137,8 @@ stop_temporary_server
 trap - INT TERM
 
 if [ "$init_status" -ne 0 ]; then
-  echo "ENTRYPOINT: database initialization failed" >&2
+  echo "ENTRYPOINT: database initialization failed. The file that failed is the last one listed above." >&2
+  echo "ENTRYPOINT: the data directory is incomplete. Remove the data volume before starting the container again." >&2
   exit "$init_status"
 fi
 

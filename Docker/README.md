@@ -63,6 +63,11 @@ Before running `docker compose` commands, run `get-versions.ps1`. This script ta
 
 ### Example Operational Commands
 
+The PostgreSQL database images are built on a base image from `dhi.io`, which
+does not allow anonymous pulls. Before building with a `docker-compose-local-pgsql.yml`
+or `docker-compose-sandbox-pgsql.yml` file, run `docker login dhi.io` with a Docker Hub
+account. The `hub` compose files do not need this.
+
 Substitute the correct `docker-compose-*` filename as needed:
 
 ```shell

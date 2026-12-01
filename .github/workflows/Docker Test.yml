@@ -111,3 +111,63 @@ jobs:
           ./Invoke-Build.ps1 -PackageVersion ${{ env.PACKAGE_VERSION }} -PreRelease -ImageName ${{ matrix.dockerfile.name }} -Path ${{ matrix.dockerfile.path }}
         working-directory: Docker
         shell: pwsh
+
+      # The build alone does not run the entrypoint, so start the image once and
+      # check that the first start created the databases.
+      - name: Start ${{ matrix.dockerfile.name }} and check that the databases were created
+        if: ${{ env.DOCKER_HUB_TOKEN != '' && matrix.dockerfile.path == 'alpine/pgsql' && startsWith(matrix.dockerfile.name, 'ods-api-db-') }}
+        env:
+          IMAGE_NAME: ${{ matrix.dockerfile.name }}
+        run: |
+          case "$IMAGE_NAME" in
+            ods-api-db-admin) expected="EdFi_Admin EdFi_Security" ;;
+            ods-api-db-ods-minimal) expected="EdFi_Ods" ;;
+            ods-api-db-ods-sandbox) expected="EdFi_Ods_Minimal_Template EdFi_Ods_Populated_Template" ;;
+            *) echo "::error::No expected databases are defined for $IMAGE_NAME"; exit 1 ;;
+          esac
+
+          image="$(docker images --filter "reference=edfialliance/$IMAGE_NAME" --format '{{.Repository}}:{{.Tag}}' | head -n 1)"
+          if [ -z "$image" ]; then
+            echo "::error::No image was found for edfialliance/$IMAGE_NAME"
+            exit 1
+          fi
+
+          echo "Starting $image"
+          docker run --detach --name db-check --env POSTGRES_PASSWORD=db-check "$image"
+
+          # The populated template of the sandbox image takes the longest to load
+          initialized=false
+          for _ in $(seq 1 300); do
+            if docker logs db-check 2>&1 | grep -q "ENTRYPOINT: database initialization complete"; then
+              initialized=true
+              break
+            fi
+            if [ "$(docker inspect --format '{{.State.Running}}' db-check)" != "true" ]; then
+              break
+            fi
+            sleep 2
+          done
+
+          if [ "$initialized" != "true" ]; then
+            docker logs db-check
+            echo "::error::$image did not complete the database initialization"
+            exit 1
+          fi
+
+          # The server restarts after the initialization, so allow it some time to accept connections
+          databases=""
+          for _ in $(seq 1 30); do
+            if databases="$(docker exec --env PGPASSWORD=db-check db-check psql --username postgres --dbname postgres --tuples-only --no-align --command "select datname from pg_database")"; then
+              break
+            fi
+            sleep 2
+          done
+
+          for database in $expected; do
+            if ! echo "$databases" | grep -qx "$database"; then
+              docker logs db-check
+              echo "::error::$image did not create the $database database"
+              exit 1
+            fi
+            echo "Found $database"
+          done
