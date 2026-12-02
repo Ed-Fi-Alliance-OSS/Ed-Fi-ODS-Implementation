@@ -2,6 +2,10 @@
 # Licensed to the Ed-Fi Alliance under one or more agreements.
 # The Ed-Fi Alliance licenses this file to you under the Apache License, Version 2.0.
 # See the LICENSE and NOTICES files in the project root for more information.
+
+# Hide-SecretValue, used to write settings and parameters to the log
+Import-Module -Force -Scope Global "$PSScriptRoot/../utility/hashtable.psm1"
+
 function Clear-Error {
     $Error.Clear()
     # artificially setting an automatic variable needs to be done at a global scope level
@@ -93,51 +97,7 @@ function Invoke-Task([string] $name, [scriptBlock] $task) {
 }
 
 function Write-HashtableInfo([hashtable] $hashtable) {
-    ($hashtable).GetEnumerator() | Sort-Object -Property Name | Format-Table -HideTableHeaders -AutoSize -Wrap | Out-Host
-}
-
-function Hide-SecretValue {
-    <#
-    .description
-        Returns the value with secrets replaced by '***', for writing it to the log. A value is masked when its name
-        ends with PrivateKey, EncryptionKey, Password, Pwd or Secret. Hashtables are masked by key, connection string
-        builders by their Password and Pwd keys, and strings by the password inside a connection string. Masking the
-        value before it is formatted matters: Format-Table -Wrap can split a value over lines, and then the CI's own
-        secret masking doesn't recognize it.
-    #>
-    param(
-        [string] $Name,
-
-        $Value
-    )
-
-    if ($null -eq $Value) { return $Value }
-
-    if ($Name -match '(PrivateKey|EncryptionKey|Password|Pwd|Secret)$' -and "$Value" -ne '') { return '***' }
-
-    if ($Value -is [System.Data.Common.DbConnectionStringBuilder]) {
-        $copy = New-Object System.Data.Common.DbConnectionStringBuilder
-        # use the accessor methods: on a dictionary, PowerShell treats .ConnectionString as a key
-        $copy.set_ConnectionString($Value.get_ConnectionString())
-        foreach ($key in @($copy.Keys)) {
-            if ($key -match '^(Password|Pwd)$') { $copy[$key] = '***' }
-        }
-        return , $copy
-    }
-
-    if ($Value -is [System.Collections.IDictionary]) {
-        $copy = @{ }
-        foreach ($key in @($Value.Keys)) {
-            $copy[$key] = Hide-SecretValue $key $Value[$key]
-        }
-        return $copy
-    }
-
-    if ($Value -is [string]) {
-        return $Value -replace '(?i)((?:^|;)\s*(?:Password|Pwd)\s*=\s*)[^;]*', '$1***'
-    }
-
-    return $Value
+    (Hide-SecretValue '' $hashtable).GetEnumerator() | Sort-Object -Property Name | Format-Table -HideTableHeaders -AutoSize -Wrap | Out-Host
 }
 
 function Write-InvocationInfo {

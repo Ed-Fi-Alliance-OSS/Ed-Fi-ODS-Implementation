@@ -154,11 +154,97 @@ function Get-FlatHashtable {
     return $result
 }
 
+function Test-SecretName {
+    <#
+    .description
+        Returns whether a setting or parameter name is the name of a secret: it, or one of its ':'-separated parts (for
+        a flattened setting), ends with PrivateKey, EncryptionKey, Password, Pwd, Secret(s), Token or Credential(s).
+    #>
+    param(
+        [string] $Name
+    )
+
+    return @($Name -split ':' | Where-Object { $_ -match '(PrivateKey|EncryptionKey|Password|Pwd|Secrets?|Token|Credentials?)$' }).Count -gt 0
+}
+
+function Hide-ConnectionStringPassword {
+    <#
+    .description
+        Returns the connection string with its password replaced by '***'. The password may be quoted and contain ';'.
+        An empty password is left as it is, so that a missing password can still be seen. Also covers the
+        comma-separated Redis configuration and user:password@host URIs.
+    #>
+    param(
+        [string] $ConnectionString
+    )
+
+    $passwordValue = '("(?:[^"]|"")*"|''(?:[^'']|'''')*''|\{(?:[^}]|\}\})*\}|[^;]+)'
+
+    return $ConnectionString `
+        -replace "(?i)((?:^|[;,])\s*(?:Password|Pwd)\s*=\s*)$passwordValue", '$1***' `
+        -replace '(?i)(://[^:/@\s]+:)[^@/\s]+(@)', '$1***$2'
+}
+
+function Hide-SecretValue {
+    <#
+    .description
+        Returns a copy of the value with secrets replaced by '***', for writing it to the log. The value is masked when
+        its name is the name of a secret (see Test-SecretName) and it isn't empty. Hashtables and objects are masked by
+        key, arrays item by item, connection string builders by their Password and Pwd keys, and strings by the password
+        inside a connection string. The value itself is not changed. Masking the value before it is formatted matters:
+        Format-Table -Wrap can split a value over lines, and then the CI's own secret masking doesn't recognize it.
+    #>
+    param(
+        [string] $Name,
+
+        $Value
+    )
+
+    if ($null -eq $Value) { return $Value }
+
+    if ((Test-SecretName $Name) -and "$Value" -ne '') { return '***' }
+
+    if ($Value -is [System.Data.Common.DbConnectionStringBuilder]) {
+        $copy = New-Object System.Data.Common.DbConnectionStringBuilder
+        # use the accessor methods: on a dictionary, PowerShell treats .ConnectionString as a key
+        $copy.set_ConnectionString($Value.get_ConnectionString())
+        foreach ($key in @($copy.Keys)) {
+            if ($key -match '^(Password|Pwd)$' -and "$($copy[$key])" -ne '') { $copy[$key] = '***' }
+        }
+        return , $copy
+    }
+
+    if ($Value -is [System.Collections.IDictionary]) {
+        $copy = @{ }
+        foreach ($key in @($Value.Keys)) {
+            $copy[$key] = Hide-SecretValue $key $Value[$key]
+        }
+        return $copy
+    }
+
+    if ($Value -is [System.Management.Automation.PSCustomObject]) {
+        $copy = [ordered]@{ }
+        foreach ($property in $Value.PSObject.Properties) {
+            $copy[$property.Name] = Hide-SecretValue $property.Name $property.Value
+        }
+        return [PSCustomObject] $copy
+    }
+
+    if ($Value -is [string]) {
+        return Hide-ConnectionStringPassword $Value
+    }
+
+    if ($Value -is [System.Collections.IEnumerable]) {
+        return , @(foreach ($item in $Value) { Hide-SecretValue $Name $item })
+    }
+
+    return $Value
+}
+
 function Hide-SecretSettings {
     <#
     .description
-        Returns a copy of a flat hashtable with secret values replaced by '***': settings whose last key part ends
-        with PrivateKey, EncryptionKey, Password, Pwd or Secret, and the password in connection strings.
+        Returns a copy of a flat hashtable (see Get-FlatHashtable) with secret values masked (see Hide-SecretValue).
     #>
     param(
         [Hashtable] $FlatHashtable
@@ -167,17 +253,7 @@ function Hide-SecretSettings {
     $result = @{ }
 
     foreach ($name in $FlatHashtable.Keys) {
-        $value = $FlatHashtable[$name]
-        $lastPart = ($name -split ':')[-1]
-
-        if ($lastPart -match '(PrivateKey|EncryptionKey|Password|Pwd|Secret)$' -and -not [string]::IsNullOrEmpty($value)) {
-            $value = '***'
-        }
-        elseif ($value -is [string]) {
-            $value = $value -replace '(?i)((?:^|;)\s*(?:Password|Pwd)\s*=\s*)[^;]*', '$1***'
-        }
-
-        $result[$name] = $value
+        $result[$name] = Hide-SecretValue $name $FlatHashtable[$name]
     }
 
     return $result

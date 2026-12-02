@@ -259,6 +259,100 @@ Describe 'Get-FlatHashtable' {
     }
 }
 
+Describe 'Hide-ConnectionStringPassword' {
+    It "masks the password" {
+        Hide-ConnectionStringPassword 'Server=(local); Database=EdFi_Admin; User Id=sa; Password=p@ss; Encrypt=false' |
+            Should -Be 'Server=(local); Database=EdFi_Admin; User Id=sa; Password=***; Encrypt=false'
+        Hide-ConnectionStringPassword 'host=localhost;pwd=p@ss;database=EdFi_Ods' |
+            Should -Be 'host=localhost;pwd=***;database=EdFi_Ods'
+    }
+
+    It "masks a quoted password that contains ';'" {
+        Hide-ConnectionStringPassword 'Server=(local);Password="prefix;SECRET_TAIL";Database=d' |
+            Should -Be 'Server=(local);Password=***;Database=d'
+        Hide-ConnectionStringPassword "Server=(local);Password='prefix;SECRET_TAIL';Database=d" |
+            Should -Be 'Server=(local);Password=***;Database=d'
+        Hide-ConnectionStringPassword 'Driver={x};Pwd={prefix;SECRET_TAIL};Database=d' |
+            Should -Be 'Driver={x};Pwd=***;Database=d'
+    }
+
+    It "leaves an empty password as it is" {
+        Hide-ConnectionStringPassword 'Server=(local);Password=;Database=d' |
+            Should -Be 'Server=(local);Password=;Database=d'
+    }
+
+    It "masks the password in a Redis configuration and in a URI" {
+        Hide-ConnectionStringPassword 'localhost:6379,password=redis-pw,ssl=False' |
+            Should -Not -Match 'redis-pw'
+        Hide-ConnectionStringPassword 'postgresql://postgres:pg-pw@localhost:5432/EdFi_Ods' |
+            Should -Be 'postgresql://postgres:***@localhost:5432/EdFi_Ods'
+    }
+
+    It "keeps a connection string without a password" {
+        Hide-ConnectionStringPassword 'Server=(local),1433; Database=EdFi_Security; Trusted_Connection=True' |
+            Should -Be 'Server=(local),1433; Database=EdFi_Security; Trusted_Connection=True'
+    }
+}
+
+Describe 'Hide-SecretValue' {
+    It "masks values whose name is a secret" {
+        Hide-SecretValue 'MssqlSaPassword' 'sa-password' | Should -Be '***'
+        Hide-SecretValue 'PrivateKey' 'private' | Should -Be '***'
+        Hide-SecretValue 'apiSecret' 'secret' | Should -Be '***'
+        Hide-SecretValue 'ClientSecrets' 'secret' | Should -Be '***'
+        Hide-SecretValue 'BearerToken' 'token' | Should -Be '***'
+    }
+
+    It "keeps other values, empty secrets and null" {
+        Hide-SecretValue 'Engine' 'SQLServer' | Should -Be 'SQLServer'
+        Hide-SecretValue 'MssqlSaPassword' '' | Should -Be ''
+        Hide-SecretValue 'Force' $true | Should -Be $true
+        Hide-SecretValue 'Engine' $null | Should -BeNullOrEmpty
+    }
+
+    It "masks the password in a connection string" {
+        Hide-SecretValue 'ConnectionString' 'server=(local);user id=sa;pwd=p@ss;database=EdFi_Admin' |
+            Should -Be 'server=(local);user id=sa;pwd=***;database=EdFi_Admin'
+    }
+
+    It "masks the password keys of a connection string builder without changing the original" {
+        $csb = New-Object System.Data.Common.DbConnectionStringBuilder
+        $csb.set_ConnectionString('server=(local);user id=sa;password=p@ss;Uid=sa;Pwd=')
+
+        $result = Hide-SecretValue 'CSB' $csb
+
+        $result['password'] | Should -Be '***'
+        $result['Pwd'] | Should -BeNullOrEmpty
+        $result['server'] | Should -Be '(local)'
+        $csb['password'] | Should -Be 'p@ss'
+    }
+
+    It "masks secrets in nested hashtables, objects and arrays without changing the original" {
+        $csb = New-Object System.Data.Common.DbConnectionStringBuilder
+        $csb.set_ConnectionString('server=(local);password=tenant-pw')
+        $settings = @{
+            MssqlSaPassword = 'sa-password'
+            ApiSettings     = @{ OdsConnectionStringEncryptionKey = 'aes'; Engine = 'SQLServer' }
+            Tenants         = @(@{ Name = 'Tenant1'; AdminPassword = 'tenant-admin-pw' }, $csb)
+            Client          = [PSCustomObject] @{ Key = 'key'; Secret = 'client-secret' }
+        }
+
+        $result = Hide-SecretValue 'Settings' $settings
+
+        $result.MssqlSaPassword | Should -Be '***'
+        $result.ApiSettings.OdsConnectionStringEncryptionKey | Should -Be '***'
+        $result.ApiSettings.Engine | Should -Be 'SQLServer'
+        $result.Tenants[0].AdminPassword | Should -Be '***'
+        $result.Tenants[0].Name | Should -Be 'Tenant1'
+        $result.Tenants[1]['password'] | Should -Be '***'
+        $result.Client.Secret | Should -Be '***'
+        $result.Client.Key | Should -Be 'key'
+        $settings.MssqlSaPassword | Should -Be 'sa-password'
+        $settings.Tenants[0].AdminPassword | Should -Be 'tenant-admin-pw'
+        $settings.Client.Secret | Should -Be 'client-secret'
+    }
+}
+
 Describe 'Hide-SecretSettings' {
     It "masks keys, passwords and secrets" {
         $result = Hide-SecretSettings @{
@@ -267,19 +361,26 @@ Describe 'Hide-SecretSettings' {
             'MssqlSaPassword'                              = 'sa'
             'apiSecret'                                    = 'secret'
             'database:pwd'                                 = 'pwd'
+            'Clients:Secrets:0'                            = 'secret-in-array'
         }
 
-        $result.Values | Should -Be @('***', '***', '***', '***', '***')
+        foreach ($name in $result.Keys) { $result[$name] | Should -Be '***' -Because $name }
     }
 
-    It "masks the password in connection strings" {
+    It "masks the password in connection strings and connection string builders" {
+        $csb = New-Object System.Data.Common.DbConnectionStringBuilder
+        $csb.set_ConnectionString('server=(local);user id=sa;password=p@ss')
+
         $result = Hide-SecretSettings @{
             'ConnectionStrings:EdFi_Admin' = 'Server=(local); Database=EdFi_Admin; User Id=sa; Password=p@ss; Encrypt=false'
             'ConnectionStrings:EdFi_Ods'   = 'host=localhost;pwd=p@ss;database=EdFi_Ods'
+            'ApiSettings:Csbs:EdFi_Admin'  = $csb
         }
 
         $result['ConnectionStrings:EdFi_Admin'] | Should -Be 'Server=(local); Database=EdFi_Admin; User Id=sa; Password=***; Encrypt=false'
         $result['ConnectionStrings:EdFi_Ods'] | Should -Be 'host=localhost;pwd=***;database=EdFi_Ods'
+        $result['ApiSettings:Csbs:EdFi_Admin']['password'] | Should -Be '***'
+        $csb['password'] | Should -Be 'p@ss'
     }
 
     It "keeps other values, including public keys, flags and empty secrets" {
@@ -300,20 +401,26 @@ Describe 'Hide-SecretSettings' {
 }
 
 Describe 'Write-FlatHashtable' {
-    It "does not write secret values" {
+    BeforeEach {
         $global:writtenToHost = @()
         Mock Out-Host -ModuleName hashtable { $global:writtenToHost += $InputObject }
+    }
 
-        Write-FlatHashtable @{
+    AfterEach { Remove-Variable -Name writtenToHost -Scope Global -ErrorAction SilentlyContinue }
+
+    It "does not write secret values and doesn't change the hashtable" {
+        $settings = @{
             Security    = @{ Jwt = @{ SigningKey = @{ PrivateKey = 'private-key-value'; PublicKey = 'public-key-value' } } }
             ApiSettings = @{ OdsConnectionStringEncryptionKey = 'aes-key-value' }
         }
+
+        Write-FlatHashtable $settings
         $output = $global:writtenToHost | Out-String
-        Remove-Variable -Name writtenToHost -Scope Global
 
         $output | Should -Not -Match 'private-key-value'
         $output | Should -Not -Match 'aes-key-value'
         $output | Should -Match 'public-key-value'
+        $settings.Security.Jwt.SigningKey.PrivateKey | Should -Be 'private-key-value'
     }
 }
 
