@@ -293,7 +293,7 @@ $deploymentTasks = @{
             foreach ($tenantKey in $settings.Tenants.keys) {
                 $csb = New-Object System.Data.Common.DbConnectionStringBuilder
                 $csb.set_ConnectionString($settings.Tenants[$tenantKey].ConnectionStrings[$connectionStringKey])
-                write-host $csb
+                Write-Host (Hide-SecretValue '' $csb)
                 Initialize-EdFiDatabase $settings $databaseType $csb
             }
         } else {
@@ -310,7 +310,7 @@ $deploymentTasks = @{
             foreach ($tenantKey in $settings.Tenants.keys) {
                 $csb = New-Object System.Data.Common.DbConnectionStringBuilder
                 $csb.set_ConnectionString($settings.Tenants[$tenantKey].ConnectionStrings[$connectionStringKey])
-                write-host $csb
+                Write-Host (Hide-SecretValue '' $csb)
                 Initialize-EdFiDatabase $settings $databaseType $csb
             }
         } else {

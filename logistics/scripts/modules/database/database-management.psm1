@@ -623,7 +623,6 @@ Function Clear-DatabaseUsers {
 
     $databaseName = $csb['Database']
     $masterCSB = New-DbConnectionStringBuilder -existingCSB $csb -property @{'Database' = 'master' }
-    Write-Host "masterCSB is $masterCSB"  -ForegroundColor Blue
     $masterConnStr = Get-SqlConnectionString -dbCSB $masterCSB
 
     # Kill all the database processes using T-SQL:
