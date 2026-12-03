@@ -180,9 +180,12 @@ function Hide-ConnectionStringPassword {
 
     $passwordValue = '("(?:[^"]|"")*"|''(?:[^'']|'''')*''|\{(?:[^}]|\}\})*\}|[^;]+)'
 
+    # In the Redis configuration the options are separated by ',', so the password ends at the next ','. A URI password
+    # may contain '/', and ends at the last '@' before the query or fragment.
     return $ConnectionString `
-        -replace "(?i)((?:^|[;,])\s*(?:Password|Pwd)\s*=\s*)$passwordValue", '$1***' `
-        -replace '(?i)(://[^:/@\s]+:)[^@/\s]+(@)', '$1***$2'
+        -replace "(?i)((?:^|;)\s*(?:Password|Pwd)\s*=\s*)$passwordValue", '$1***' `
+        -replace '(?i)(,\s*password\s*=\s*)[^,;]+', '$1***' `
+        -replace '(?i)(://[^:/@\s]+:)[^@\s?#]+(@)', '$1***$2'
 }
 
 function Hide-SecretValue {
@@ -202,7 +205,8 @@ function Hide-SecretValue {
 
     if ($null -eq $Value) { return $Value }
 
-    if ((Test-SecretName $Name) -and "$Value" -ne '') { return '***' }
+    # A flag such as PlainTextSecrets has a secret's name but isn't a secret
+    if ((Test-SecretName $Name) -and "$Value" -ne '' -and $Value -isnot [bool]) { return '***' }
 
     if ($Value -is [System.Data.Common.DbConnectionStringBuilder]) {
         $copy = New-Object System.Data.Common.DbConnectionStringBuilder
@@ -215,7 +219,8 @@ function Hide-SecretValue {
     }
 
     if ($Value -is [System.Collections.IDictionary]) {
-        $copy = @{ }
+        # keep the order of an ordered dictionary
+        $copy = if ($Value -is [System.Collections.Specialized.OrderedDictionary]) { [ordered]@{ } } else { @{ } }
         foreach ($key in @($Value.Keys)) {
             $copy[$key] = Hide-SecretValue $key $Value[$key]
         }

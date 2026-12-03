@@ -276,16 +276,33 @@ Describe 'Hide-ConnectionStringPassword' {
             Should -Be 'Driver={x};Pwd=***;Database=d'
     }
 
+    It "masks a quoted password that contains escaped quotes" {
+        Hide-ConnectionStringPassword 'Server=(local);Password="pre""fix;SECRET_TAIL";Database=d' |
+            Should -Be 'Server=(local);Password=***;Database=d'
+        Hide-ConnectionStringPassword "Server=(local);Password='pre''fix;SECRET_TAIL';Database=d" |
+            Should -Be 'Server=(local);Password=***;Database=d'
+    }
+
     It "leaves an empty password as it is" {
         Hide-ConnectionStringPassword 'Server=(local);Password=;Database=d' |
             Should -Be 'Server=(local);Password=;Database=d'
     }
 
     It "masks the password in a Redis configuration and in a URI" {
-        Hide-ConnectionStringPassword 'localhost:6379,password=redis-pw,ssl=False' |
-            Should -Not -Match 'redis-pw'
+        Hide-ConnectionStringPassword 'localhost:6379,password=redis-pw,ssl=False,abortConnect=False' |
+            Should -Be 'localhost:6379,password=***,ssl=False,abortConnect=False'
         Hide-ConnectionStringPassword 'postgresql://postgres:pg-pw@localhost:5432/EdFi_Ods' |
             Should -Be 'postgresql://postgres:***@localhost:5432/EdFi_Ods'
+    }
+
+    It "masks a URI password that contains '/'" {
+        Hide-ConnectionStringPassword 'postgresql://postgres:pg/pw@localhost:5432/EdFi_Ods' |
+            Should -Be 'postgresql://postgres:***@localhost:5432/EdFi_Ods'
+    }
+
+    It "keeps a URI without a password, even with an '@' in its query" {
+        Hide-ConnectionStringPassword 'https://localhost:54746/oauth?login_hint=a@example.com' |
+            Should -Be 'https://localhost:54746/oauth?login_hint=a@example.com'
     }
 
     It "keeps a connection string without a password" {
@@ -306,7 +323,8 @@ Describe 'Hide-SecretValue' {
     It "keeps other values, empty secrets and null" {
         Hide-SecretValue 'Engine' 'SQLServer' | Should -Be 'SQLServer'
         Hide-SecretValue 'MssqlSaPassword' '' | Should -Be ''
-        Hide-SecretValue 'Force' $true | Should -Be $true
+        Hide-SecretValue 'Force' $true | Should -BeOfType [bool]
+        Hide-SecretValue 'Force' $true | Should -BeTrue
         Hide-SecretValue 'Engine' $null | Should -BeNullOrEmpty
     }
 
@@ -351,6 +369,14 @@ Describe 'Hide-SecretValue' {
         $settings.Tenants[0].AdminPassword | Should -Be 'tenant-admin-pw'
         $settings.Client.Secret | Should -Be 'client-secret'
     }
+
+    It "keeps the order of an ordered dictionary" {
+        $result = Hide-SecretValue 'Settings' ([ordered]@{ Zeta = 'z'; ApiSecret = 'secret'; Alpha = 'a' })
+
+        $result | Should -BeOfType [System.Collections.Specialized.OrderedDictionary]
+        @($result.Keys) | Should -Be @('Zeta', 'ApiSecret', 'Alpha')
+        $result.ApiSecret | Should -Be '***'
+    }
 }
 
 Describe 'Hide-SecretSettings' {
@@ -393,7 +419,8 @@ Describe 'Hide-SecretSettings' {
         }
 
         $result['Security:Jwt:SigningKey:PublicKey'] | Should -Be 'public'
-        $result['ApiSettings:PlainTextSecrets'] | Should -Be $true
+        $result['ApiSettings:PlainTextSecrets'] | Should -BeOfType [bool]
+        $result['ApiSettings:PlainTextSecrets'] | Should -BeTrue
         $result['apiKey'] | Should -Be 'key'
         $result['MssqlSaPassword'] | Should -Be ''
         $result['ConnectionStrings:EdFi_Security'] | Should -Be 'Server=(local); Database=EdFi_Security; Trusted_Connection=True'
