@@ -2,6 +2,10 @@
 # Licensed to the Ed-Fi Alliance under one or more agreements.
 # The Ed-Fi Alliance licenses this file to you under the Apache License, Version 2.0.
 # See the LICENSE and NOTICES files in the project root for more information.
+
+# Hide-SecretValue, used to write settings and parameters to the log
+Import-Module -Force -Scope Global "$PSScriptRoot/../utility/hashtable.psm1"
+
 function Clear-Error {
     $Error.Clear()
     # artificially setting an automatic variable needs to be done at a global scope level
@@ -93,7 +97,7 @@ function Invoke-Task([string] $name, [scriptBlock] $task) {
 }
 
 function Write-HashtableInfo([hashtable] $hashtable) {
-    ($hashtable).GetEnumerator() | Sort-Object -Property Name | Format-Table -HideTableHeaders -AutoSize -Wrap | Out-Host
+    (Hide-SecretValue '' $hashtable).GetEnumerator() | Sort-Object -Property Name | Format-Table -HideTableHeaders -AutoSize -Wrap | Out-Host
 }
 
 function Write-InvocationInfo {
@@ -104,8 +108,13 @@ function Write-InvocationInfo {
     # allows more list properties to be displayed (default = 4)
     $global:FormatEnumerationLimit = 10
 
+    $parameters = @{ }
+    foreach ($name in $Invocation.BoundParameters.Keys) {
+        $parameters[$name] = Hide-SecretValue $name $Invocation.BoundParameters[$name]
+    }
+
     Write-Host $Invocation.MyCommand.Name
-    ($Invocation.BoundParameters).GetEnumerator() |
+    $parameters.GetEnumerator() |
         Sort-Object -Property Key |
         Format-Table -HideTableHeaders -AutoSize -Wrap |
         Out-Host

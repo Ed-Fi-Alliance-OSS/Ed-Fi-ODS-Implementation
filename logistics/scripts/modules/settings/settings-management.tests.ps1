@@ -419,3 +419,39 @@ Describe 'Update-DefaultDatabaseTemplate' {
         $settings.ApiSettings.PopulatedTemplateScript | Should -Be 'GrandBend'
     }
 }
+
+Describe 'Add-MssqlSqlLoginToConnectionStrings' {
+    BeforeEach {
+        $global:writtenToHost = @()
+        Mock Out-Host -ModuleName hashtable { $global:writtenToHost += $InputObject }
+    }
+
+    AfterEach { Remove-Variable -Name writtenToHost -Scope Global -ErrorAction SilentlyContinue }
+
+    It "adds the SA login, and Write-FlatHashtable doesn't write its password" {
+        $settings = @{
+            ConnectionStrings = @{
+                EdFi_Admin = 'Server=(local); Database=EdFi_Admin; Trusted_Connection=True'
+                EdFi_Ods   = 'Server=(local); Database=EdFi_Ods; Trusted_Connection=True'
+            }
+        }
+
+        $result = Add-MssqlSqlLoginToConnectionStrings $settings 'sa' 'TopSecretSaPw'
+
+        # initdev shows up to 10 items of a collection (see Write-InvocationInfo), enough to show the password
+        $formatEnumerationLimit = $global:FormatEnumerationLimit
+        $global:FormatEnumerationLimit = 10
+        try {
+            Write-FlatHashtable $result
+            $output = $global:writtenToHost | Out-String -Width 4096
+        }
+        finally {
+            $global:FormatEnumerationLimit = $formatEnumerationLimit
+        }
+
+        $result.Csbs.EdFi_Admin['password'] | Should -Be 'TopSecretSaPw'
+        $result.ConnectionStrings.EdFi_Ods | Should -Match 'TopSecretSaPw'
+        $output | Should -Not -Match 'TopSecretSaPw'
+        $output | Should -Match 'EdFi_Admin'
+    }
+}

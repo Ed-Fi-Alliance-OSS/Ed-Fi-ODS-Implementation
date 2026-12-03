@@ -11,6 +11,26 @@ Import-Module -Force -Scope Global (Get-RepositoryResolvedPath "logistics/script
 Import-Module -Force -Scope Global (Get-RepositoryResolvedPath 'logistics/scripts/modules/packaging/restore-packages.psm1')
 Import-Module -Force -Scope Global (Get-RepositoryResolvedPath 'logistics/scripts/modules/settings/settings-management.psm1')
 
+function Hide-SecretArgument {
+    <#
+    .description
+        Returns a copy of the command line arguments with the value after -s (the API secret) replaced by '***'.
+    #>
+    param(
+        [object[]] $Arguments
+    )
+
+    if ($null -eq $Arguments) { return , @() }
+
+    # @($Arguments) returns the same array on Windows PowerShell 5.1, so the caller's secret would be changed too
+    $result = [object[]] $Arguments.Clone()
+    for ($i = 0; $i -lt $result.Count - 1; $i++) {
+        if ($result[$i] -eq '-s') { $result[$i + 1] = '***' }
+    }
+
+    return , $result
+}
+
 function Invoke-BuildLoadTools {
     param(
         [hashtable] $config
@@ -96,11 +116,11 @@ function Invoke-SmokeTestClient {
 
 
         if ($smokeTestExecutableOrDll.EndsWith('.dll')) {
-            Write-Host -ForegroundColor Magenta "& dotnet $smokeTestExecutableOrDll $params"
+            Write-Host -ForegroundColor Magenta "& dotnet $smokeTestExecutableOrDll $(Hide-SecretArgument $params)"
             & dotnet $smokeTestExecutableOrDll $params
         } else {
+            Write-Host -ForegroundColor Magenta $smokeTestExecutableOrDll ((Hide-SecretArgument $params) -join " ")
             $params = ($params -join " ")
-            Write-Host -ForegroundColor Magenta $smokeTestExecutableOrDll $params
             $exitCode = (Start-Process -FilePath $smokeTestExecutableOrDll -ArgumentList $params -NoNewWindow -PassThru -Wait).ExitCode
             if ($exitCode -gt 0) { throw "$testSet exited with an error" }
         }
@@ -147,7 +167,7 @@ function Invoke-BulkLoadClient {
 
     $executable = (Get-ChildItem -Recurse $config.bulkLoadClientExecutable).FullName
 
-    Write-Host -ForegroundColor Magenta $executable $params
+    Write-Host -ForegroundColor Magenta $executable (Hide-SecretArgument $params)
     $exitCode = (Start-Process -FilePath $executable -ArgumentList $params -NoNewWindow -PassThru -Wait).ExitCode
 
     Test-Error

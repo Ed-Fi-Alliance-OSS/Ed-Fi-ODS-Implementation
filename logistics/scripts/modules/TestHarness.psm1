@@ -30,7 +30,7 @@ function Add-RandomKeySecret {
                 $apiClient | Add-Member -MemberType NoteProperty -Name 'Key' -Value $randomKey
                 $apiClient | Add-Member -MemberType NoteProperty -Name 'Secret' -Value $randomSecret
 
-                $apiClient | Format-List | Out-Host
+                Hide-SecretValue '' $apiClient | Format-List | Out-Host
 
                 if ($apiClient.ApiClientName -eq $config.apiClientNameBootstrap) {
                     $config.apiBootstrapKey = $randomKey
