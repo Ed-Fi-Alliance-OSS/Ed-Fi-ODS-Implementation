@@ -20,7 +20,10 @@ function Hide-SecretArgument {
         [object[]] $Arguments
     )
 
-    $result = @($Arguments)
+    if ($null -eq $Arguments) { return , @() }
+
+    # @($Arguments) returns the same array on Windows PowerShell 5.1, so the caller's secret would be changed too
+    $result = [object[]] $Arguments.Clone()
     for ($i = 0; $i -lt $result.Count - 1; $i++) {
         if ($result[$i] -eq '-s') { $result[$i + 1] = '***' }
     }
