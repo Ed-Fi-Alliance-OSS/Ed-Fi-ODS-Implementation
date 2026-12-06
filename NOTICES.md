@@ -12,7 +12,8 @@ subdirectory. Unless noted below, all open source software is distributed in its
 original form without modification.
 
 ## Approval Tests & Approval Utilities
-https://github.com/approvals/ApprovalTests.Net
+
+<https://github.com/approvals/ApprovalTests.Net>
 
     Copyright (c) Llewellyn Falco.  All rights reserved.
 
@@ -29,7 +30,8 @@ https://github.com/approvals/ApprovalTests.Net
     and limitations under the License.
 
 ## aqua-graphcompare
-https://github.com/6bee/aqua-graphcompare
+
+<https://github.com/6bee/aqua-graphcompare>
 
     The MIT License (MIT)
 
@@ -54,7 +56,8 @@ https://github.com/6bee/aqua-graphcompare
     SOFTWARE.
 
 ## AspNetCore.HealthChecks.NpgSql & AspNetCore.HealthChecks.SqlServer
-https://github.com/Xabaril/AspNetCore.Diagnostics.HealthChecks
+
+<https://github.com/Xabaril/AspNetCore.Diagnostics.HealthChecks>
 
                                  Apache License
                            Version 2.0, January 2004
@@ -234,7 +237,8 @@ https://github.com/Xabaril/AspNetCore.Diagnostics.HealthChecks
     END OF TERMS AND CONDITIONS
 
 ## Autofac & Autofac.Extensions.DependencyInjection & Autofac.Extras.DynamicProxy
-https://autofac.org
+
+<https://autofac.org>
 
     The MIT License (MIT)
 
@@ -259,7 +263,8 @@ https://autofac.org
     SOFTWARE.
 
 ## Bootstrap
-https://github.com/twbs/bootstrap
+
+<https://github.com/twbs/bootstrap>
 
     The MIT License (MIT)
 
@@ -284,7 +289,8 @@ https://github.com/twbs/bootstrap
     THE SOFTWARE.
 
 ## Command Line Parser
-https://github.com/commandlineparser/commandline
+
+<https://github.com/commandlineparser/commandline>
 
     The MIT License (MIT)
 
@@ -309,7 +315,8 @@ https://github.com/commandlineparser/commandline
     THE SOFTWARE.
 
 ## Compare Net Objects
-https://github.com/GregFinzer/Compare-Net-Objects
+
+<https://github.com/GregFinzer/Compare-Net-Objects>
 
     Microsoft Public License (Ms-PL)
 
@@ -341,7 +348,8 @@ https://github.com/GregFinzer/Compare-Net-Objects
     (E) The software is licensed "as-is." You bear the risk of using it. The contributors give no express warranties, guarantees or conditions. You may have additional consumer rights under your local laws which this license cannot change. To the extent permitted under your local laws, the contributors exclude the implied warranties of merchantability, fitness for a particular purpose and non-infringement.
 
 ## Dapper
-https://github.com/StackExchange/Dapper
+
+<https://github.com/StackExchange/Dapper>
 
     The Dapper library and tools are licenced under Apache 2.0: http://www.apache.org/licenses/LICENSE-2.0
 
@@ -351,7 +359,8 @@ https://github.com/StackExchange/Dapper
     without written permission. If in doubt: ask.
 
 ## DatabaseSchemaReader
-https://github.com/martinjw/dbschemareader
+
+<https://github.com/martinjw/dbschemareader>
 
     Microsoft Public License (Ms-PL)
 
@@ -386,7 +395,8 @@ https://github.com/martinjw/dbschemareader
     (E) The software is licensed "as-is." You bear the risk of using it. The contributors give no express warranties, guarantees or conditions. You may have additional consumer rights under your local laws which this license cannot change. To the extent permitted under your local laws, the contributors exclude the implied warranties of merchantability, fitness for a particular purpose and non-infringement.
 
 ## dbup-postgresql & dbup-sqlserver
-https://github.com/DbUp/DbUp
+
+<https://github.com/DbUp/DbUp>
 
     MIT License
 
@@ -411,7 +421,8 @@ https://github.com/DbUp/DbUp
     SOFTWARE.
 
 ## EFCore.NamingConventions
-https://github.com/efcore/EFCore.NamingConventions
+
+<https://github.com/efcore/EFCore.NamingConventions>
 
                                  Apache License
                            Version 2.0, January 2004
@@ -591,7 +602,8 @@ https://github.com/efcore/EFCore.NamingConventions
     END OF TERMS AND CONDITIONS
 
 ## es6-promise
-https://github.com/stefanpenner/es6-promise
+
+<https://github.com/stefanpenner/es6-promise>
 
     Copyright (c) 2014 Yehuda Katz, Tom Dale, Stefan Penner and contributors
 
@@ -614,7 +626,8 @@ https://github.com/stefanpenner/es6-promise
     SOFTWARE.
 
 ## FakeItEasy
-https://fakeiteasy.github.io
+
+<https://fakeiteasy.github.io>
 
     The MIT License (MIT)
 
@@ -627,7 +640,8 @@ https://fakeiteasy.github.io
     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## FluentValidation
-https://docs.fluentvalidation.net
+
+<https://docs.fluentvalidation.net>
 
                                  Apache License
                            Version 2.0, January 2004
@@ -807,7 +821,8 @@ https://docs.fluentvalidation.net
     END OF TERMS AND CONDITIONS
 
 ## Font Awesome
-https://github.com/FortAwesome/Font-Awesome
+
+<https://github.com/FortAwesome/Font-Awesome>
 
     Fonticons, Inc. (https://fontawesome.com)
 
@@ -976,7 +991,8 @@ https://github.com/FortAwesome/Font-Awesome
     to represent the company, product, or service to which they refer.**
 
 ## HangFire
-http://hangfire.io
+
+<http://hangfire.io>
 
     License
     ========
@@ -1000,7 +1016,8 @@ http://hangfire.io
     Subject to the purchase of a corresponding subscription (please see https://www.hangfire.io/pricing/), you may distribute Hangfire under the terms of commercial license, that allows you to distribute private forks and modifications. Please see LICENSE_STANDARD and LICENSE_ROYALTYFREE files for details.
 
 ## Hangfire.PostgreSql
-https://github.com/frankhommers/Hangfire.PostgreSql
+
+<https://github.com/frankhommers/Hangfire.PostgreSql>
 
     License
     ========
@@ -1015,7 +1032,8 @@ https://github.com/frankhommers/Hangfire.PostgreSql
     This work is based on the work of Sergey Odinokov, author of Hangfire. <http://hangfire.io/>
 
 ## JQuery
-http://jquery.com
+
+<http://jquery.com>
 
     Copyright OpenJS Foundation and other contributors, https://openjsf.org/
 
@@ -1039,7 +1057,8 @@ http://jquery.com
     WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## JsonSubTypes
-https://github.com/manuc66/JsonSubTypes
+
+<https://github.com/manuc66/JsonSubTypes>
 
     MIT License
 
@@ -1064,7 +1083,8 @@ https://github.com/manuc66/JsonSubTypes
     SOFTWARE.
 
 ## knockout
-https://github.com/knockout/knockout
+
+<https://github.com/knockout/knockout>
 
     The MIT License (MIT) - http://www.opensource.org/licenses/mit-license.php
 
@@ -1090,7 +1110,8 @@ https://github.com/knockout/knockout
     THE SOFTWARE.
 
 ## knockout-validation
-https://github.com/Knockout-Contrib/Knockout-Validation
+
+<https://github.com/Knockout-Contrib/Knockout-Validation>
 
     The MIT License (MIT) - http://www.opensource.org/licenses/mit-license.php
 
@@ -1116,7 +1137,8 @@ https://github.com/Knockout-Contrib/Knockout-Validation
     THE SOFTWARE.
 
 ## knockout.mapping
-https://github.com/SteveSanderson/knockout.mapping
+
+<https://github.com/SteveSanderson/knockout.mapping>
 
     The MIT License (MIT) - http://www.opensource.org/licenses/mit-license.php
 
@@ -1142,7 +1164,8 @@ https://github.com/SteveSanderson/knockout.mapping
     THE SOFTWARE.
 
 ## Log4net
-http://logging.apache.org/log4net
+
+<http://logging.apache.org/log4net>
 
                                  Apache License
                            Version 2.0, January 2004
@@ -1322,7 +1345,8 @@ http://logging.apache.org/log4net
     END OF TERMS AND CONDITIONS
 
 ## MediatR
-https://github.com/jbogard/MediatR
+
+<https://github.com/jbogard/MediatR>
 
     Apache License
                                Version 2.0, January 2004
@@ -1502,7 +1526,8 @@ https://github.com/jbogard/MediatR
        END OF TERMS AND CONDITIONS
 
 ## MessagePack
-https://github.com/neuecc/MessagePack-CSharp
+
+<https://github.com/neuecc/MessagePack-CSharp>
 
     MIT License
 
@@ -1527,7 +1552,8 @@ https://github.com/neuecc/MessagePack-CSharp
     SOFTWARE.
 
 ## Microsoft.ApplicationInsights.AspNetCore
-https://github.com/microsoft/ApplicationInsights-dotnet
+
+<https://github.com/microsoft/ApplicationInsights-dotnet>
 
     The MIT License (MIT)
 
@@ -1552,7 +1578,8 @@ https://github.com/microsoft/ApplicationInsights-dotnet
     SOFTWARE.
 
 ## Microsoft.AspNetCore.Http.Abstractions
-https://github.com/aspnet/HttpAbstractions
+
+<https://github.com/aspnet/HttpAbstractions>
 
                                  Apache License
                            Version 2.0, January 2004
@@ -1732,8 +1759,10 @@ https://github.com/aspnet/HttpAbstractions
     END OF TERMS AND CONDITIONS
 
 ## Microsoft.AspNetCore.Identity.EntityFrameworkCore & Microsoft.AspNetCore.Mvc.NewtonsoftJson & Microsoft.AspNetCore.TestHost &
+
 ## Microsoft.Extensions.Caching.SqlServer & Microsoft.Extensions.Caching.StackExchangeRedis
-https://github.com/dotnet/aspnetcore
+
+<https://github.com/dotnet/aspnetcore>
 
     The MIT License (MIT)
 
@@ -1760,7 +1789,8 @@ https://github.com/dotnet/aspnetcore
     SOFTWARE.
 
 ## Microsoft.Data.SqlClient
-https://github.com/dotnet/sqlclient
+
+<https://github.com/dotnet/sqlclient>
 
     MIT License
 
@@ -1785,8 +1815,10 @@ https://github.com/dotnet/sqlclient
     SOFTWARE
 
 ## Microsoft.EntityFrameworkCore & Microsoft.EntityFrameworkCore.Abstractions & Microsoft.EntityFrameworkCore.Proxies &
+
 ## Microsoft.EntityFrameworkCore.Relational & Microsoft.EntityFrameworkCore.SqlServer
-https://github.com/dotnet/efcore
+
+<https://github.com/dotnet/efcore>
 
     The MIT License (MIT)
 
@@ -1813,11 +1845,16 @@ https://github.com/dotnet/efcore
     SOFTWARE.
 
 ## Microsoft.Extensions.Configuration & Microsoft.Extensions.Configuration.Abstractions &
+
 ## Microsoft.Extensions.Configuration.Binder & Microsoft.Extensions.Configuration.CommandLine &
+
 ## Microsoft.Extensions.Configuration.EnvironmentVariables & Microsoft.Extensions.Configuration.FileExtensions &
+
 ## Microsoft.Extensions.Configuration.Json & Microsoft.Extensions.Configuration.UserSecrets &
+
 ## Microsoft.Extensions.FileProviders.Physical & Microsoft.Extensions.Hosting
-https://github.com/dotnet/runtime
+
+<https://github.com/dotnet/runtime>
 
     The MIT License (MIT)
 
@@ -1844,7 +1881,8 @@ https://github.com/dotnet/runtime
     SOFTWARE.
 
 ## Microsoft.Extensions.Logging.Log4Net.AspNetCore
-https://github.com/huorswords/Microsoft.Extensions.Logging.Log4Net.AspNetCore
+
+<https://github.com/huorswords/Microsoft.Extensions.Logging.Log4Net.AspNetCore>
 
                                  Apache License
                            Version 2.0, January 2004
@@ -2024,7 +2062,8 @@ https://github.com/huorswords/Microsoft.Extensions.Logging.Log4Net.AspNetCore
     END OF TERMS AND CONDITIONS
 
 ## Microsoft.FeatureManagement.AspNetCore
-https://github.com/microsoft/FeatureManagement-Dotnet
+
+<https://github.com/microsoft/FeatureManagement-Dotnet>
 
     MIT License
 
@@ -2049,7 +2088,8 @@ https://github.com/microsoft/FeatureManagement-Dotnet
     SOFTWARE.
 
 ## Microsoft.Identity.Client
-https://github.com/AzureAD/microsoft-authentication-library-for-dotnet
+
+<https://github.com/AzureAD/microsoft-authentication-library-for-dotnet>
 
     MIT License
 
@@ -2074,7 +2114,8 @@ https://github.com/AzureAD/microsoft-authentication-library-for-dotnet
     SOFTWARE.
 
 ## Microsoft.NET.Test.Sdk
-https://github.com/microsoft/vstest
+
+<https://github.com/microsoft/vstest>
 
     The MIT License (MIT)
 
@@ -2101,7 +2142,8 @@ https://github.com/microsoft/vstest
     SOFTWARE.
 
 ## Microsoft.OpenApi & Microsoft.OpenApi.Readers
-https://github.com/Microsoft/OpenAPI.NET
+
+<https://github.com/Microsoft/OpenAPI.NET>
 
     Copyright (c) Microsoft Corporation. All rights reserved.
 
@@ -2126,7 +2168,8 @@ https://github.com/Microsoft/OpenAPI.NET
     SOFTWARE.
 
 ## MSTest.TestAdapter & MSTest.TestFramework
-https://github.com/microsoft/testfx
+
+<https://github.com/microsoft/testfx>
 
     The MIT License (MIT)
 
@@ -2153,7 +2196,8 @@ https://github.com/microsoft/testfx
     SOFTWARE.
 
 ## NCrunch.Framework
-https://www.ncrunch.net
+
+<https://www.ncrunch.net>
 
                                  Apache License
                            Version 2.0, January 2004
@@ -2333,7 +2377,8 @@ https://www.ncrunch.net
     END OF TERMS AND CONDITIONS
 
 ## Newtonsoft.Json
-https://www.newtonsoft.com/json
+
+<https://www.newtonsoft.com/json>
 
     The MIT License (MIT)
 
@@ -2357,7 +2402,8 @@ https://www.newtonsoft.com/json
     CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## NHibernate
-https://nhibernate.info
+
+<https://nhibernate.info>
 
                       GNU LESSER GENERAL PUBLIC LICENSE
                          Version 2.1, February 1999
@@ -2820,7 +2866,8 @@ https://nhibernate.info
                          END OF TERMS AND CONDITIONS
 
 ## Npgsql
-https://github.com/npgsql/npgsql
+
+<https://github.com/npgsql/npgsql>
 
     Copyright (c) 2002-2024, Npgsql
 
@@ -2841,7 +2888,8 @@ https://github.com/npgsql/npgsql
     OR MODIFICATIONS.
 
 ## Npgsql.EntityFrameworkCore.PostgreSQL
-https://github.com/npgsql/efcore.pg
+
+<https://github.com/npgsql/efcore.pg>
 
     Copyright (c) 2002-2021, Npgsql
 
@@ -2862,7 +2910,8 @@ https://github.com/npgsql/efcore.pg
     OR MODIFICATIONS.
 
 ## NUnit
-http://www.nunit.org
+
+<http://www.nunit.org>
 
     Copyright (c) 2024 Charlie Poole, Rob Prouse
 
@@ -2885,7 +2934,8 @@ http://www.nunit.org
     THE SOFTWARE.
 
 ## NUnit.ConsoleRunner
-https://github.com/nunit/nunit-console
+
+<https://github.com/nunit/nunit-console>
 
     Copyright (c) 2021 Charlie Poole, Rob Prouse
 
@@ -2908,7 +2958,8 @@ https://github.com/nunit/nunit-console
     THE SOFTWARE.
 
 ## NUnit3TestAdapter
-https://github.com/nunit/nunit3-vs-adapter
+
+<https://github.com/nunit/nunit3-vs-adapter>
 
 MIT License
 
@@ -2933,7 +2984,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ## Polly
-https://github.com/App-vNext/Polly
+
+<https://github.com/App-vNext/Polly>
 
     BSD 3-Clause License
 
@@ -2965,7 +3017,8 @@ https://github.com/App-vNext/Polly
     OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## Polly.Contrib.WaitAndRetry
-https://github.com/Polly-Contrib/Polly.Contrib.WaitAndRetry
+
+<https://github.com/Polly-Contrib/Polly.Contrib.WaitAndRetry>
 
     BSD 3-Clause License
 
@@ -2997,9 +3050,9 @@ https://github.com/Polly-Contrib/Polly.Contrib.WaitAndRetry
     OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
     OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-
 ## Powershell
-https://github.com/PowerShell/PowerShell
+
+<https://github.com/PowerShell/PowerShell>
 
     Copyright (c) Microsoft Corporation.
 
@@ -3024,7 +3077,8 @@ https://github.com/PowerShell/PowerShell
     SOFTWARE.
 
 ## Quartz & Quartz.Serialization.Json
-https://www.quartz-scheduler.net
+
+<https://www.quartz-scheduler.net>
 
                                  Apache License
                            Version 2.0, January 2004
@@ -3204,7 +3258,8 @@ https://www.quartz-scheduler.net
     END OF TERMS AND CONDITIONS
 
 ## Quartz.AspNetCore
-https://github.com/quartznet/quartznet
+
+<https://github.com/quartznet/quartznet>
 
     Apache License
     Version 2.0, January 2004
@@ -3395,9 +3450,9 @@ https://github.com/quartznet/quartznet
     See the License for the specific language governing permissions and
     limitations under the License.
 
-
 ## QuikGraph & QuikGraph.Graphviz
-https://github.com/KeRNeLith/QuikGraph
+
+<https://github.com/KeRNeLith/QuikGraph>
 
     Microsoft Public License (Ms-PL)
 
@@ -3446,7 +3501,8 @@ https://github.com/KeRNeLith/QuikGraph
     fitness for a particular purpose and non-infringement.
 
 ## RestSharp
-http://restsharp.org
+
+<http://restsharp.org>
 
     Copyright (c) .NET Foundation and Contributors
     All Rights Reserved
@@ -3520,7 +3576,8 @@ http://restsharp.org
     END OF TERMS AND CONDITIONS
 
 ## Sandwych.QuickGraph.Core
-https://github.com/oldrev/Sandwych.QuickGraph
+
+<https://github.com/oldrev/Sandwych.QuickGraph>
 
     # Microsoft Public License (MS-PL)
 
@@ -3557,7 +3614,8 @@ https://github.com/oldrev/Sandwych.QuickGraph
     (E) The software is licensed "as-is." You bear the risk of using it. The contributors give no express warranties, guarantees or conditions. You may have additional consumer rights under your local laws which this license cannot change. To the extent permitted under your local laws, the contributors exclude the implied warranties of merchantability, fitness for a particular purpose and non-infringement.
 
 ## Shouldly
-https://docs.shouldly.org
+
+<https://docs.shouldly.org>
 
     Redistribution and use in source and binary forms, with or without modification,
     are permitted provided that the following conditions are met:
@@ -3585,7 +3643,8 @@ https://docs.shouldly.org
     [ http://www.opensource.org/licenses/bsd-license.php ]
 
 ## SpecFlow & SpecFlow.NUnit
-http://specflow.org
+
+<http://specflow.org>
 
     SpecFlow License (New BSD License)
 
@@ -3618,7 +3677,8 @@ http://specflow.org
     SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## Standart.Hash.xxHash
-https://github.com/uranium62/xxHash
+
+<https://github.com/uranium62/xxHash>
 
     MIT License
 
@@ -3643,7 +3703,8 @@ https://github.com/uranium62/xxHash
     SOFTWARE.
 
 ## Stubble & Stubble.Core
-https://github.com/stubbleorg/stubble
+
+<https://github.com/stubbleorg/stubble>
 
     The MIT License (MIT)
 
@@ -3694,7 +3755,8 @@ https://github.com/stubbleorg/stubble
     OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## Swagger code-gen
-https://github.com/swagger-api/swagger-codegen
+
+<https://github.com/swagger-api/swagger-codegen>
 
                                  Apache License
                            Version 2.0, January 2004
@@ -3874,7 +3936,8 @@ https://github.com/swagger-api/swagger-codegen
     END OF TERMS AND CONDITIONS
 
 ## Swagger UI
-https://github.com/swagger-api/swagger-ui
+
+<https://github.com/swagger-api/swagger-ui>
 
                                  Apache License
                            Version 2.0, January 2004
@@ -4054,7 +4117,8 @@ https://github.com/swagger-api/swagger-ui
     END OF TERMS AND CONDITIONS
 
 ## Swashbuckle
-https://github.com/domaindrivendev/Swashbuckle.AspNetCore
+
+<https://github.com/domaindrivendev/Swashbuckle.AspNetCore>
 
     The MIT License (MIT)
 
@@ -4078,8 +4142,9 @@ https://github.com/domaindrivendev/Swashbuckle.AspNetCore
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
 
-## System.CodeDom & System.Configuration.ConfigurationManager
-https://github.com/dotnet/runtime
+## System.CodeDom & System.Configuration.ConfigurationManager & System.Security.Cryptography.Pkcs
+
+<https://github.com/dotnet/runtime>
 
     The MIT License (MIT)
 
@@ -4106,7 +4171,8 @@ https://github.com/dotnet/runtime
     SOFTWARE.
 
 ## whatwg-fetch
-https://github.com/JakeChampion/fetch
+
+<https://github.com/JakeChampion/fetch>
 
     Copyright (c) 2014-2023 GitHub, Inc.
 
