@@ -27,18 +27,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check for Azure token
-        if: ${{ env.AZURE_ARTIFACT_NUGET_KEY == '' }}
+        if: ${{ env.REPOSITORY_OWNER == 'Ed-Fi-Alliance-OSS' && env.AZURE_ARTIFACT_NUGET_KEY == '' }}
         run: |
           echo "::error::Missing Azure Token"
           exit 1
 
       - name: Install-credential-handler
-        if: ${{ env.AZURE_ARTIFACT_NUGET_KEY != '' &&  github.event_name == 'workflow_dispatch' }}
+        if: ${{ env.AZURE_ARTIFACT_NUGET_KEY != '' }}
         run: |
           .\build.githubactions.ps1 InstallCredentialHandler
         shell: pwsh
 
       - name: Build and Publish
+        if: ${{ env.AZURE_ARTIFACT_NUGET_KEY != '' }}
         run: |
           .\build-package.ps1 -InformationalVersion ${{env.INFORMATIONAL_VERSION}} -BuildCounter ${{ github.run_number }} -BuildIncrementer ${{env.BUILD_INCREMENTER}}  -NugetFeed ${{env.AZURE_ARTIFACT_URL}} -NuGetApiKey ${{ env.AZURE_ARTIFACT_NUGET_KEY }}
         shell: pwsh
