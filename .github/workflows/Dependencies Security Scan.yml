@@ -37,15 +37,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - name: Checkout Ed-Fi-ODS-Implementation
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-            repository: Ed-Fi-Alliance-OSS/Ed-Fi-ODS-Implementation
-            path: Ed-Fi-ODS-Implementation/
-      - name: Is pull request branch exists in Ed-Fi-ODS-Implementation
-        working-directory: ./Ed-Fi-ODS-Implementation/
-        shell: pwsh
-        run: |
-            .\build.githubactions.ps1 CheckoutBranch -RelativeRepoPath "."
+
       - name: Dependency Review ("Dependabot on PR")
-        uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.1.0
