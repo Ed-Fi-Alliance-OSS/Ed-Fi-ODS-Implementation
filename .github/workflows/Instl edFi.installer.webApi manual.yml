@@ -34,7 +34,7 @@ jobs:
         exit 1
 
     - name: Install-credential-handler
-      if: ${{ env.AZURE_ARTIFACT_NUGET_KEY != '' &&  github.event_name == 'workflow_dispatch' }}
+      if: ${{ env.AZURE_ARTIFACT_NUGET_KEY != '' }}
       run: |
         .\build.githubactions.ps1 InstallCredentialHandler
       shell: pwsh
