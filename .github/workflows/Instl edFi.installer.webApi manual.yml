@@ -22,28 +22,33 @@ env:
 jobs:
   build:
 
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
     - name: Check for Azure token
       if: ${{ env.REPOSITORY_OWNER == 'Ed-Fi-Alliance-OSS' && env.AZURE_ARTIFACT_NUGET_KEY == '' }}
       run: | 
         echo "::error::Missing Azure Token"
-          exit 1
+        exit 1
+
     - name: Install-credential-handler
-      run: iex "& { $(irm https://aka.ms/install-artifacts-credprovider.ps1) } -AddNetfx"
-      shell: powershell
-    - name: build
       if: ${{ env.AZURE_ARTIFACT_NUGET_KEY != '' }}
       run: |
+        .\build.githubactions.ps1 InstallCredentialHandler
+      shell: pwsh
+
+    - name: Build and Publish
+      run: |
         .\build-package.ps1 -InformationalVersion ${{env.INFORMATIONAL_VERSION}} -BuildCounter ${{ github.run_number }} -BuildIncrementer ${{env.BUILD_INCREMENTER}}  -NugetFeed ${{env.AZURE_ARTIFACT_URL}} -NuGetApiKey ${{ env.AZURE_ARTIFACT_NUGET_KEY }}
-      shell: powershell
+      shell: pwsh
       working-directory: InstallerPackages/EdFi.Installer.WebApi
+
     - name: Upload EdFi.Installer.WebApi Artifacts
       if: success()
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: NugetPackages.Artifacts
-        path: ${{ github.workspace }}/InstallerPackages/EdFi.Installer.WebApi/EdFi.Suite3.Installer.WebApi.*.nupkg      
+        path: ${{ github.workspace }}/InstallerPackages/EdFi.Installer.WebApi/EdFi.Suite3.Installer.WebApi.*.nupkg
 

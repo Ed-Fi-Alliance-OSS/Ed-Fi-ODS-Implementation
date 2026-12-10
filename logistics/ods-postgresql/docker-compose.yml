@@ -4,24 +4,39 @@
 # See the LICENSE and NOTICES files in the project root for more information.
  
 
-version: '3'
 services:
   db:
     container_name: ODS-PostgreSQL
     image: postgres:16.13-alpine3.23@sha256:4e6e670bb069649261c9c18031f0aded7bb249a5b6664ddec29c013a89310d50
     restart: always
     environment:
-      # The default connection strings when using 'initdev -Engine PostgreSql' don't include a password, 
+      # The default connection strings when using 'initdev -Engine PostgreSql' don't include a password,
       # and, because this container it is intended to aid in local developement, postgres is configured to allow all connections
-      POSTGRES_HOST_AUTH_METHOD=trust
+      POSTGRES_HOST_AUTH_METHOD: trust
     ports:
       # If no port provided through an env file, default to 5432
       - ${POSTGRES_PORT:-5432}:5432
     volumes:
       - ed-fi-ods-dev:/var/lib/postgresql/data
 
+  pgadmin:
+    container_name: ODS-pgadmin
+    image: dpage/pgadmin4:9.5.0@sha256:2a830466aafd9cbc2aea0f76ff81a80dbbba819f2f5db7e69cb40e9cbdb6bc7b
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - pgadmin-ods-data:/var/lib/pgadmin
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      - db
+
 volumes:
   ed-fi-ods-dev:
+    driver: local
+  pgadmin-ods-data:
     driver: local
 
 networks:
