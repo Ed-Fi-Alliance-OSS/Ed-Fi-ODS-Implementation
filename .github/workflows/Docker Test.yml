@@ -51,6 +51,8 @@ jobs:
         name: Run Linter on Local Dockerfile
         with:
           dockerfile: Docker/${{ matrix.image }}/Dockerfile
+          # DL3066 (non-numeric user id): the images create named users on purpose (adduser -S edfi; mssql and postgres come from the vendor base images)
+          ignore: DL3066
 
   FindStandardAndExtensionVersions:
     uses: Ed-Fi-Alliance-OSS/Ed-Fi-ODS/.github/workflows/Find Standard and Extension Versions.yml@874b608a0f3a14243e0035dd1222169fafcbe8d3
