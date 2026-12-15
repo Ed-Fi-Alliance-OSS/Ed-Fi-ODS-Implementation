@@ -34,8 +34,6 @@ LABEL maintainer="Ed-Fi Alliance, LLC and Contributors <techsupport@ed-fi.org>"
 
 # These variables can be overwritten at runtime
 ENV POSTGRES_DB=postgres
-ENV POSTGRES_USER=${POSTGRES_USER}
-ENV POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
 ENV TPDM_ENABLED=true
 
 # Override provided gosu with the one built FROM source with updated go version
