@@ -68,7 +68,12 @@ function Invoke-CreatePackage {
         $Properties = "copyright=Copyright @ " + $((Get-Date).year) + " Ed-Fi Alliance, LLC and Contributors;version=$Version",
 
         [string]
-        $AdditionalParameters
+        $AdditionalParameters,
+
+        # Optional script that checks the package before it is published. It receives the
+        # package path in the PackageFile parameter and must throw if the package is not valid.
+        [string]
+        $PackageTestScript
     )
 
     $verbose = $PSCmdlet.MyInvocation.BoundParameters["Verbose"]
@@ -90,15 +95,20 @@ function Invoke-CreatePackage {
         $Version += "-$Suffix"
     }
 
+    # Extract package ID from the nuspec file name
+    [ xml ] $fileContents = Get-Content -Path $PackageDefinitionFile
+    $packageId = $fileContents.package.metadata.id
+    $packageFile = (Get-ChildItem "$OutputDirectory/$packageId*.$Version.nupkg").FullName
+
+    if ($PackageTestScript) {
+        & $PackageTestScript -PackageFile $packageFile
+    }
+
     # Publish
     if ($Publish) {
 
-        # Extract package ID from the nuspec file name
-        [ xml ] $fileContents = Get-Content -Path $PackageDefinitionFile
-        $packageId = $fileContents.package.metadata.id
-
         $parameters = @{
-            PackageFile = (Get-ChildItem "$OutputDirectory/$packageId*.$Version.nupkg").FullName
+            PackageFile = $packageFile
             Source      = $Source
             ApiKey      = $ApiKey
         }

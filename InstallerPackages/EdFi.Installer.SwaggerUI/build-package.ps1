@@ -39,6 +39,7 @@ $parameters = @{
     PackageDefinitionFile = Resolve-Path ("$PSScriptRoot/EdFi.Installer.SwaggerUI.nuspec")
     Version               = $SemanticVersion
     OutputDirectory       = Resolve-Path $PSScriptRoot
+    PackageTestScript     = "$PSScriptRoot/../test-installer-package.ps1"
     Publish               = $true
     Source                = $NuGetFeed
     ApiKey                = $NuGetApiKey

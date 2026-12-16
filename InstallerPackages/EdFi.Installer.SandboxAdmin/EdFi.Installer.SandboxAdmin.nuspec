@@ -13,7 +13,7 @@
   </metadata>
   <files>
     <file src="Install-EdFiOdsSandboxAdmin.psm1" />
-    <file src="AppCommon/**" /> 
+    <file src="AppCommon\**" target="AppCommon" />
     <file src="../../LICENSE.txt" />
     <file src="../../NOTICES.md" />
   </files>
