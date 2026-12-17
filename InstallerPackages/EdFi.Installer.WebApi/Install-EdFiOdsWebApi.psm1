@@ -180,9 +180,9 @@ function Install-EdFiOdsWebApi {
     #>
     [CmdletBinding()]
     param (
-        # NuGet package name. Default: EdFi.Suite3.Ods.WebApi.
+        # NuGet package name. Default: EdFi.Suite3.Ods.WebApi.Standard.6.2.0.
         [string]
-        $PackageName = "EdFi.Suite3.Ods.WebApi.Standard.6.1.0",
+        $PackageName = "EdFi.Suite3.Ods.WebApi.Standard.6.2.0",
 
         # NuGet package version. If not set, will retrieve the latest full release package.
         [string]
