@@ -13,7 +13,7 @@
   </metadata>
   <files>
     <file src="Install-EdFiOdsWebApi.psm1" />  
-    <file src="AppCommon/**" />
+    <file src="AppCommon\**" target="AppCommon" />
     <file src="../../LICENSE.txt" />
     <file src="../../NOTICES.md" />
     <file src="../../logistics/scripts/modules/utility/public-private-key-pair.psm1" target="/AppCommon/Utility/public-private-key-pair.psm1" />
